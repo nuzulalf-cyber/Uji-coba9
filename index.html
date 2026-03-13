@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+    
+    <style>
+      #startButton {
+        position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+        z-index: 1000; padding: 15px 30px; background: #ff4757; color: white;
+        border: none; border-radius: 50px; font-weight: bold; cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+
+    <button id="startButton">KLIK UNTUK MULAI AR</button>
+
+    <a-scene 
+      mindar-image="imageTargetSrc: ./targets.mind; autoStart: false; uiScanning: no;" 
+      color-space="sRGB" renderer="colorManagement: true, physicallyCorrectLights" 
+      vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
+      
+      <a-assets>
+        <video id="kadoVideo" src="./video.mp4" loop="true" crossorigin="anonymous" playsinline webkit-playsinline></video>
+      </a-assets>
+
+      <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+
+      <a-entity mindar-image-target="targetIndex: 0" id="targetEntity">
+        <a-video id="videoDisplay" src="#kadoVideo" position="0 0 0" rotation="0 0 0"></a-video>
+      </a-entity>
+    </a-scene>
+
+    <script>
+      /* ==========================================================
+         PENGATURAN UKURAN FOTO (Ganti di sini saja!)
+         ========================================================== */
+      const lebar = 0.98;     // Standar = 1
+      const tinggi = 0.7;   // Contoh: 1.5 untuk foto potret (tegak)
+      /* ========================================================== */
+
+      const startButton = document.querySelector('#startButton');
+      const video = document.querySelector('#kadoVideo');
+      const videoDisplay = document.querySelector('#videoDisplay');
+      const sceneEl = document.querySelector('a-scene');
+      const targetEntity = document.querySelector('#targetEntity');
+
+      // Set ukuran video secara otomatis berdasarkan variabel di atas
+      videoDisplay.setAttribute('width', lebar);
+      videoDisplay.setAttribute('height', tinggi);
+
+      startButton.addEventListener('click', () => {
+        startButton.style.display = 'none';
+        sceneEl.systems["mindar-image-system"].start();
+        video.play().then(() => { video.pause(); });
+      });
+
+      targetEntity.addEventListener("targetFound", () => { video.play(); });
+      targetEntity.addEventListener("targetLost", () => { video.pause(); });
+    </script>
+  </body>
+</html>
